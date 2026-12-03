@@ -44,13 +44,14 @@ const MemberSchema = new Schema({
 
     memberImage: {
         type: String,
+        default: '',
     },
 
     memberAddress: {
         type: String,
     },
 
-    memberDescription: {
+    memberDesc: {
         type: String,
     },
 

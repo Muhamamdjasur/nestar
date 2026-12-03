@@ -55,61 +55,65 @@ const MemberSchema = new Schema({
     },
 
     memberProperties: {
-        type: String,
-        default: '0',
+        type: Number,
+        default: 0,
     },
 
-    memberArticle: {
-        type: String,
-        default: '0',
+    memberArticles: {
+        type: Number,
+        default: 0,
     },
 
     memberFollowers: {
-        type: String,
-        default: '0',
+        type: Number,
+        default: 0,
     },
 
-        
+    memberFollowings: {
+        type: Number,
+        default: 0,
+    },
+
     memberPoints: {
-        type: String,
-        default: '0',
+        type: Number,
+        default: 0,
     },
 
     memberLikes: {
-        type: String,
-        default: '0',
+        type: Number,
+        default: 0,
     },
 
     memberViews: {
-        type: String,
-        default: '0',
+        type: Number,
+        default: 0,
     },
 
     memberComments: {
-        type: String,
-        default: '0',
+        type: Number,
+        default: 0,
     },
 
     memberRank: {
-        type: String,
-        default: '0',
+        type: Number,
+        default: 0,
     },
 
     memberWarnings: {
-        type: String,
-        default: '0',
+        type: Number,
+        default: 0,
     },
 
     memberBlocks: {
-        type: String,
-        default: '0',
+        type: Number,
+        default: 0,
     },
 
     deletedAt: {
         type: Date,
     },
-}, 
-{timestamp: true, collection: 'members'}
+},
+{timestamps: true, collection: 'members'}
 );
 
 export default MemberSchema;

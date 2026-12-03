@@ -13,7 +13,7 @@ import { DatabaseModule } from './database/database.module';
     ConfigModule.forRoot(),
     GraphQLModule.forRoot({
       driver: ApolloDriver,
-      playgraund: true,
+      playground: true,
       uploads: false,
       autoSchemaFile: true,
     }),

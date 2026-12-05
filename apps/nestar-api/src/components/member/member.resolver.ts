@@ -25,8 +25,9 @@
 
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { MemberService } from './member.service';
-import { UsePipes, ValidationPipe } from '@nestjs/common';
+import { InternalServerErrorException, UsePipes, ValidationPipe } from '@nestjs/common';
 import { LoginInput, MemberInput } from '../../libs/dto/member/member.input';
+import { Member } from '../../libs/dto/member/member';
 
 // @Resolver() → bu klassni GraphQL'ga "men so'rov qabul qilaman" deb tanitadi
 @Resolver()
@@ -40,12 +41,17 @@ export class MemberResolver {
   // ─────────────────────────────────────────────────────────────────────
   //  () => String     → GraphQL uchun tip  (schema'da: signup: String!)
   //  Promise<string>  → TypeScript uchun tip (async bo'lgani uchun Promise)
-  @Mutation(() => String)
+  @Mutation(() => Member)
   @UsePipes(ValidationPipe)
-  public async signup(@Args("input") input: MemberInput): Promise<string> {
+  public async signup(@Args("input") input: MemberInput): Promise<Member> {
+    try {
     console.log('Mutation: signup');
     console.log('input:', input);
-    return this.memberService.signup();
+    return await this.memberService.signup(input);
+    } catch (err) {
+        console.log('Error, signup:', err);
+        throw new InternalServerErrorException(err);
+    }
   }
 
   // ─────────────────────────────────────────────────────────────────────
@@ -53,8 +59,14 @@ export class MemberResolver {
   // ─────────────────────────────────────────────────────────────────────
   @Mutation(() => String)
   public async login(@Args("input") input: LoginInput): Promise<string> {
+       try {
     console.log('Mutation: login');
     return this.memberService.login();
+    return await this.memberService.login();
+    } catch (err) {
+        console.log('Error, login:', err);
+        throw new InternalServerErrorException(err);
+    }
   }
 
   // ─────────────────────────────────────────────────────────────────────

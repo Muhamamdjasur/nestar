@@ -12,9 +12,11 @@
  *  🔜 Keyingi qadam: memberModel orqali haqiqiy bazaga yozish / o'qish.
  */
 
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
+import { Member } from '../../libs/dto/member/member';
+import { MemberInput } from '../../libs/dto/member/member.input';
 
 // @Injectable() → "bu klassni boshqa joyga inject qilsa bo'ladi" degan belgi.
 //                 Shu tufayli Resolver constructor'da uni qabul qila oladi.
@@ -24,13 +26,24 @@ export class MemberService {
   //     ro'yxatdan o'tgan 'Member' modelini shu yerga olib keladi.
   //     memberModel orqali keyin: .create()  .findOne()  .findByIdAndUpdate() ...
   //     Model<null> → hozircha vaqtincha tip; keyin Member tipi bilan almashtiriladi.
- constructor(@InjectModel('Member') private readonly memberModel: Model<null>) {}
+ constructor(@InjectModel('Member') private readonly memberModel: Model<Member>) {}
 
 
 
   // ✍️  SIGNUP       → 🔜 yangi a'zoni bazaga saqlaydi
-  public async signup(): Promise<string> {
-    return 'signup executed!';
+  public async signup(input: MemberInput): Promise<Member> {
+    // TODO: Hash Password
+    
+    
+    try {
+        const result = await this.memberModel.create(input);
+        // TODO: Authentication via TOKEN
+        return result
+    } catch (err) {
+        console.log('Error, Service.model:', err);
+        throw new BadRequestException(err);
+    }
+    
   }
 
   // 🔑  LOGIN        → 🔜 a'zoni topib, parolini tekshiradi

@@ -7,6 +7,7 @@ REMOVE_FAILED = 'Remove failed!',
 UPLOAD_FAILED = 'Upload failed!',
 BAD_REQUEST = 'Bad Request',
 
+USED_MEMEBRMNICK_ORMPHONE = 'This memberNick or memberPhone is already used!',
 NO_MEMBER_NICK = 'No member with that member nick!',
 BLOCKED_USER = 'You have been blocked!',
 WRONG_PASSWORD = 'Wrong password, try again!',

@@ -52,8 +52,8 @@ export class MemberService {
         // TODO: Authentication via TOKEN
         return result
     } catch (err) {
-        console.log('Error, Service.model:', err);
-        throw new BadRequestException(err);
+        console.log('Error, Service.model:', err instanceof Error ? err.message : err);
+        throw new BadRequestException(Message.USED_MEMBER_NICK_OR_PHONE);
     }
     
   }
@@ -61,15 +61,6 @@ export class MemberService {
   // ─────────────────────────────────────────────────────────────────────
   //  🔑  LOGIN — tizimga kirish (3 bosqichli tekshiruv)
   // ─────────────────────────────────────────────────────────────────────
-  //  1️⃣  memberNick bo'yicha member'ni qidiradi
-  //      .select('+memberPassword') → schema'da parol yashirin (select: false),
-  //                                   "+" bilan uni majburan olib kelamiz
-  //      .exec()                    → so'rovni ishga tushirib, Promise qaytaradi
-  //  2️⃣  Statusni tekshiradi:
-  //      topilmadi yoki DELETE  → ❌ NO_MEMBER_NICK  (o'chirilgan = yo'q deb hisoblanadi)
-  //      BLOCK                  → ❌ BLOCK_MEMBER
-  //  3️⃣  Parolni solishtiradi    → ❌ mos kelmasa WRONG_PASSWORD
-  //  ✅  Hammasi joyida → member'ni qaytaradi
   public async login(input: LoginInput): Promise<Member> {
     const { memberNick, memberPassword } = input;
     const response = await this.memberModel

@@ -2,19 +2,10 @@
  * ════════════════════════════════════════════════════════════════════
  *  🚪 MEMBER RESOLVER — GraphQL so'rovlarini qabul qiluvchi "eshik"
  * ════════════════════════════════════════════════════════════════════
- * } }
- *
- *  📖 Mutation vs Query:
- *     @Mutation → ma'lumotni O'ZGARTIRADI  (yaratish / yangilash / o'chirish)
- *     @Query    → ma'lumotni faqat O'QIYDI (olish)
- *
- *  🧪 Sinash: brauzerda http://localhost:3007/graphql → Playground ochiladi
- *     (port .env dagi PORT_API'dan olinadi, bo'lmasa 3007)
- */
+ * */
 
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { MemberService } from './member.service';
-import { InternalServerErrorException, } from '@nestjs/common';
 import { LoginInput, MemberInput } from '../../libs/dto/member/member.input';
 import { Member } from '../../libs/dto/member/member';
 
@@ -28,14 +19,9 @@ export class MemberResolver {
   // ─────────────────────────────────────────────────────────────────────
   @Mutation(() => Member)
   public async signup(@Args("input") input: MemberInput): Promise<Member> {
-    try {
-        console.log('Mutation: signup');
-        console.log('input:', input);
-        return await this.memberService.signup(input);
-    } catch (err) {
-        console.log('Error, signup:', err);
-        throw new InternalServerErrorException(err);
-    }
+    console.log('Mutation: signup');
+    console.log('input:', input);
+    return await this.memberService.signup(input);
   }
 
   // ─────────────────────────────────────────────────────────────────────
@@ -43,13 +29,8 @@ export class MemberResolver {
   // ─────────────────────────────────────────────────────────────────────
   @Mutation(() => Member)
   public async login(@Args("input") input: LoginInput): Promise<Member> {
-       try { 
-        console.log('Mutation: login');
-        return await this.memberService.login(input);
-    } catch (err) {
-        console.log('Error, login:', err);
-        throw new InternalServerErrorException(err);
-    }
+    console.log('Mutation: login');
+    return await this.memberService.login(input);
   }
 
   // ─────────────────────────────────────────────────────────────────────

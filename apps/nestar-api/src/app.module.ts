@@ -17,12 +17,12 @@ import { T } from './libs/types/common';
       playground: true,
       uploads: false,
       autoSchemaFile: true,
-      formatErrror: (error: T) => {
+      formatError: (error: T) => {
         const graphQLFormattedError = {
-          code: error?.extentions.code,
-          message: 
-          error?.extentions?.exception.response?.message || error?.extentions?.response?.message || error?.message,
-        };  
+          code: error?.extensions?.code,
+          message:
+            error?.extensions?.originalError?.message || error?.extensions?.response?.message || error?.message,
+        };
         console.log('GRAPHQL GLOBAL ERR:', graphQLFormattedError);
         return graphQLFormattedError;
       },

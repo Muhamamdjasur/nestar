@@ -40,7 +40,7 @@ export class MemberService {
   //  1. memberModel.create(input) → "members" kolleksiyasiga yangi hujjat
   //     (input'da yo'q maydonlar schema'dagi default qiymatni oladi: USER, ACTIVE, 0 ...)
   //  2. Xato bo'lsa (masalan: nick yoki telefon band — unique) → BadRequestException
-  //     (Resolver'dagi catch uni yana o'rab, client'ga 500 qilib beradi)
+  //     (app.module.ts dagi global formatError uni client'ga BAD_REQUEST qilib beradi)
   //  3. Yaratilgan member'ni qaytaradi
   //  ⏳ TODO: hozircha parol OCHIQ holda saqlanadi — hash qilish hali qilinmagan
   public async signup(input: MemberInput): Promise<Member> {

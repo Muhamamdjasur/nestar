@@ -23,18 +23,8 @@ import { MongooseModule } from '@nestjs/mongoose';
 
 @Module({
   imports: [
-    // 🗄  "Member" modelini SHU modul uchun ro'yxatdan o'tkazamiz:
-    //     • name: 'Member'  → model kaliti (nomi).
-    //                         Service'dagi @InjectModel('Member') bilan
-    //                         AYNAN BIR XIL bo'lishi SHART! ⚠️
-    //     • schema          → schemas/Member.model.ts dagi maydon qoidalari
-    //     • MongoDB'dagi kolleksiya → "members" (schema ichida berilgan)
     MongooseModule.forFeature([{ name: 'Member', schema: MemberSchema }])
   ],
-  // ⚙️  providers → Nest bu klasslardan obyekt yaratadi va kerakli joyga
-  //     o'zi "uzatadi" (Dependency Injection).
-  //     ❗ Resolver shu ro'yxatda bo'lmasa, GraphQL uni ko'rmaydi —
-  //        signup / login / ... API'da umuman chiqmaydi.
   providers: [MemberResolver, MemberService]
 })
 export class MemberModule {}

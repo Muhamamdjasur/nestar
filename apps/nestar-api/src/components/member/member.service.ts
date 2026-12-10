@@ -2,16 +2,6 @@
  * ════════════════════════════════════════════════════════════════════
  *  🧠 MEMBER SERVICE — biznes logika ("miya")
  * ════════════════════════════════════════════════════════════════════
- *
- *  Resolver  → "NIMA qilish kerak"ni aytadi
- *  Service   → "QANDAY qilish"ni biladi va bajaradi
- *  Bazaga (MongoDB) faqat Service murojaat qiladi — Resolver hech qachon!
- *
- *  📍 Hozirgi holat:
- *     ✅ signup       → MongoDB'ga yangi member yozadi
- *     ✅ login        → member'ni topadi, statusi va parolini tekshiradi
- *     ⏳ updateMember, getMember → hali "stub" (faqat matn qaytaradi)
- *  🔜 Keyingi qadam: parolni hash qilish + token berish (pastdagi TODO'lar)
  */
 
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
@@ -21,32 +11,24 @@ import { Member } from '../../libs/dto/member/member';
 import { LoginInput, MemberInput } from '../../libs/dto/member/member.input';
 import { Message } from '../../libs/enums/common.enum';
 import { MemberStatus } from '../../libs/enums/member.enum';
+import { AuthService } from '../auth/auth.service';
 
 // @Injectable() → "bu klassni boshqa joyga inject qilsa bo'ladi" degan belgi.
 //                 Shu tufayli Resolver constructor'da uni qabul qila oladi.
 @Injectable()
 export class MemberService {
-  // 🗄  @InjectModel('Member') → MemberModule'dagi forFeature'da
-  //     ro'yxatdan o'tgan 'Member' modelini shu yerga olib keladi.
-  //     memberModel orqali: .create()  .findOne()  .findByIdAndUpdate() ...
-  //     Model<Member> → TypeScript endi maydonlarni taniydi (response.memberStatus ...)
- constructor(@InjectModel('Member') private readonly memberModel: Model<Member>) {}
+ constructor(@InjectModel('Member') private readonly memberModel: Model<Member>, 
+ private authService: AuthService) {}
 
 
 
   // ─────────────────────────────────────────────────────────────────────
   //  ✍️  SIGNUP — yangi a'zoni bazaga yozish
   // ─────────────────────────────────────────────────────────────────────
-  //  1. memberModel.create(input) → "members" kolleksiyasiga yangi hujjat
-  //     (input'da yo'q maydonlar schema'dagi default qiymatni oladi: USER, ACTIVE, 0 ...)
-  //  2. Xato bo'lsa (masalan: nick yoki telefon band — unique) → BadRequestException
-  //     (app.module.ts dagi global formatError uni client'ga BAD_REQUEST qilib beradi)
-  //  3. Yaratilgan member'ni qaytaradi
-  //  ⏳ TODO: hozircha parol OCHIQ holda saqlanadi — hash qilish hali qilinmagan
   public async signup(input: MemberInput): Promise<Member> {
-    // TODO: Hash Password
-    
-    
+    input.memberPassword = await this.authService.hashPassword(input.memberPassword);
+
+
     try {
         const result = await this.memberModel.create(input);
         // TODO: Authentication via TOKEN
@@ -74,11 +56,14 @@ export class MemberService {
     }
 
 
-    // TODO: Compare Passwords
-    const isMatch = memberPassword === response.memberPassword;
-    if(!isMatch) throw new InternalServerErrorException(Message.WRONG_PASSWORD);
-    return response;
-  }
+    // memberPassword DTO'da optional (GraphQL'ga chiqmaydi) → undefined bo'lsa, login rad etiladi
+    if (!response.memberPassword) throw new InternalServerErrorException(Message.WRONG_PASSWORD);
+
+    const isMatch = await this.authService.comparePasswords(memberPassword, response.memberPassword);
+    if (!isMatch) throw new InternalServerErrorException(Message.WRONG_PASSWORD);
+
+return response;
+}
 
   // 🛠  UPDATE       → 🔜 a'zo ma'lumotlarini bazada yangilaydi
   public async updateMember(): Promise<string> {

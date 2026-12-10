@@ -36,6 +36,8 @@ export class MemberResolver {
   // ─────────────────────────────────────────────────────────────────────
   //  🛠  UPDATE MEMBER — ma'lumotni yangilash │  mutation { updateMember }
   // ─────────────────────────────────────────────────────────────────────
+
+  // Authenticated
   @Mutation(() => String)
   public async updateMember(): Promise<string> {
     console.log('Mutation: updateMember');
@@ -45,10 +47,24 @@ export class MemberResolver {
   // ─────────────────────────────────────────────────────────────────────
   //  🔍  GET MEMBER — a'zoni olish (o'qish)   │  query { getMember }
   // ─────────────────────────────────────────────────────────────────────
-  //  ☝️ Bu yagona @Query — chunki u hech narsani o'zgartirmaydi, faqat o'qiydi
   @Query(() => String)
   public async getMember(): Promise<string> {
     console.log('Query: getMember');
     return this.memberService.getMember();
+  }
+
+  /** ADMIN **/
+
+// Authorization: ADMIN
+@Mutation(() => String)
+public async getAllMembersByAdmin(): Promise<string> {
+  return this.memberService.getAllMembersByAdmin();
+}
+
+// Authorization: ADMIN
+@Mutation(() => String)
+public async updateMemberByAdmin(): Promise<string> {
+  console.log('Mutation: updateMemberByAdmin');
+  return this.memberService.updateMemberByAdmin();
   }
 }

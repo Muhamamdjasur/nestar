@@ -32,6 +32,7 @@ export class MemberService {
     try {
         const result = await this.memberModel.create(input);
         // TODO: Authentication via TOKEN
+        result.accessToken = await this.authService.createToken(result);
         return result
     } catch (err) {
         console.log('Error, Service.model:', err instanceof Error ? err.message : err);
@@ -59,11 +60,12 @@ export class MemberService {
     // memberPassword DTO'da optional (GraphQL'ga chiqmaydi) → undefined bo'lsa, login rad etiladi
     if (!response.memberPassword) throw new InternalServerErrorException(Message.WRONG_PASSWORD);
 
-    const isMatch = await this.authService.comparePasswords(memberPassword, response.memberPassword);
+    const isMatch = await this.authService.comparePasswords(input.memberPassword, response.memberPassword);
     if (!isMatch) throw new InternalServerErrorException(Message.WRONG_PASSWORD);
+    response.accessToken = await this.authService.createToken(response);
 
-return response;
-}
+    return response;
+ }
 
   // 🛠  UPDATE       → 🔜 a'zo ma'lumotlarini bazada yangilaydi
   public async updateMember(): Promise<string> {

@@ -6,12 +6,13 @@
 
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, ObjectId } from 'mongoose';
 import { Member } from '../../libs/dto/member/member';
 import { LoginInput, MemberInput } from '../../libs/dto/member/member.input';
 import { Message } from '../../libs/enums/common.enum';
 import { MemberStatus } from '../../libs/enums/member.enum';
 import { AuthService } from '../auth/auth.service';
+import { MemberUpdate } from '../../libs/dto/member/member.update';
 
 // @Injectable() → "bu klassni boshqa joyga inject qilsa bo'ladi" degan belgi.
 //                 Shu tufayli Resolver constructor'da uni qabul qila oladi.
@@ -68,9 +69,22 @@ export class MemberService {
  }
 
   // 🛠  UPDATE       → 🔜 a'zo ma'lumotlarini bazada yangilaydi
-  public async updateMember(): Promise<string> {
-    return 'updateMember executed!';
-  }
+  public async updateMember(memberId: ObjectId, input: MemberUpdate): Promise<Member> {
+  const result: Member | null = await this.memberModel
+    .findOneAndUpdate(
+      {
+        _id: memberId,
+        memberStatus: MemberStatus.ACTIVE,
+      },
+      input,
+      { new: true },
+    )
+    .exec();
+  if (!result) throw new InternalServerErrorException(Message.UPLOAD_FAILED);
+
+  result.accessToken = await this.authService.createToken(result);
+  return result;
+}
 
   // 🔍  GET MEMBER   → 🔜 a'zoni bazadan topib qaytaradi
   public async getMember(): Promise<string> {

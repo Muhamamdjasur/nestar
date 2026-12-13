@@ -21,3 +21,11 @@ SELF_SUBSCRIPTION_DENIED = 'Self subscription is denied!',
 BLOCK_MEMBER = "BLOCK_MEMBER",
 
 }
+
+import { registerEnumType } from '@nestjs/graphql';
+
+export enum Direction {
+  ASC = 1,
+  DESC = -1,
+}
+registerEnumType(Direction, { name: 'Direction' });

@@ -1,33 +1,12 @@
-/**
- * ════════════════════════════════════════════════════════════════════
- *  📥 MEMBER INPUT DTO — client'dan KELADIGAN ma'lumot shakli
- * ════════════════════════════════════════════════════════════════════
- *
- *  DTO (Data Transfer Object) = "qanday ma'lumot qabul qilamiz" degan shartnoma.
- *  Har bir maydonda 2 xil dekorator ishlaydi:
- *
- *   @Field(...)              → GraphQL uchun: maydon schema'da ko'rinadi
- *   @IsNotEmpty / @Length    → class-validator uchun: ValidationPipe shu
- *                              qoidalar bo'yicha tekshiradi (xato → 400)
- *
- *  @InputType() → bu klass GraphQL'da faqat KIRISH (argument) sifatida ishlatiladi
- *
- *  ❓ Ixtiyoriy maydon 3 qatlamda belgilanadi:
- *     @IsOptional()  (validator)  +  { nullable: true }  (GraphQL)  +  ?  (TypeScript)
- */
-
-import { Field, InputType } from '@nestjs/graphql';
-import { IsNotEmpty, IsOptional, Length } from 'class-validator';
+import { Field, InputType, Int } from '@nestjs/graphql';
+import { IsIn, IsNotEmpty, IsOptional, Length, Min } from 'class-validator';
 import { MemberAuthType, MemberType } from '../../enums/member.enum';
+import { availableAgentSorts } from '../../config';
+import { Direction } from '../../enums/common.enum';
 
 // ─────────────────────────────────────────────────────────────────────
 //  ✍️  SIGNUP uchun  →  mutation { signup(input: MemberInput) }
 // ─────────────────────────────────────────────────────────────────────
-//   memberNick      majburiy   3–12 belgi
-//   memberPassword  majburiy   5–12 belgi
-//   memberPhone     majburiy
-//   memberType      ixtiyoriy  (berilmasa → USER)
-//   memberAuthType  ixtiyoriy  (berilmasa → PHONE)
 @InputType()
 export class MemberInput {
   @IsNotEmpty()
@@ -68,4 +47,38 @@ export class LoginInput {
   @Length(5, 12)
   @Field(() => String)
   memberPassword: string;
+}
+
+@InputType()
+class AISearch {
+  @IsOptional()
+  @Field(() => String, { nullable: true })
+  text?: string;
+}
+
+@InputType()
+export class AgentsInquiry {
+  @IsNotEmpty()
+  @Min(1)
+  @Field(() => Int)
+  page: number;
+
+  @IsNotEmpty()
+  @Min(1)
+  @Field(() => Int)
+  limit: number;
+
+  @IsOptional()
+  @IsIn(availableAgentSorts)
+  @Field(() => String, { nullable: true })
+  sort?: string;
+
+   @IsOptional()
+  @Field(() => Direction, { nullable: true })
+  direction?: Direction;
+
+  @IsNotEmpty()
+  @Field(() => AISearch)
+  search: AISearch;
+
 }

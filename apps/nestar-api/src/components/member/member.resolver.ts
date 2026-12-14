@@ -20,6 +20,7 @@ import { getSerialForImage, shapeIntoMongoObjectId, validMimeTypes } from '../..
 import { WithoutGuard } from '../auth/guards/without.guard';
 import { GraphQLUpload, FileUpload } from 'graphql-upload';
 import { createWriteStream } from 'fs';
+import { pipeline } from 'stream/promises';
 import { Message } from '../../libs/enums/common.enum';
 
 // @Resolver() → bu klassni GraphQL'ga "men so'rov qabul qilaman" deb tanitadi
@@ -122,13 +123,7 @@ const imageName = getSerialForImage(filename);
 const url = `uploads/${target}/${imageName}`;
 const stream = createReadStream();
 
-const result = await new Promise((resolve, reject) => {
-	stream
-		.pipe(createWriteStream(url))
-		.on('finish', async () => resolve(true))
-		.on('error', () => reject(false));
-});
-if (!result) throw new Error(Message.UPLOAD_FAILED);
+await pipeline(stream, createWriteStream(url));
 
 return url;
 }
@@ -154,13 +149,7 @@ files: Promise<FileUpload>[],
 			const url = `uploads/${target}/${imageName}`;
 			const stream = createReadStream();
 
-			const result = await new Promise((resolve, reject) => {
-				stream
-					.pipe(createWriteStream(url))
-					.on('finish', () => resolve(true))
-					.on('error', () => reject(false));
-			});
-			if (!result) throw new Error(Message.UPLOAD_FAILED);
+			await pipeline(stream, createWriteStream(url));
 
 			uploadedImages[index] = url;
 		} catch (err) {

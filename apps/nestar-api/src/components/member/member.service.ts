@@ -16,7 +16,7 @@ import { MemberUpdate } from '../../libs/dto/member/member.update';
 import { ViewService } from '../view/view.service';
 import { ViewInput } from '../../libs/dto/view/view.input';
 import { ViewGroup } from '../../libs/enums/view.enum';
-import { T } from '../../libs/types/common';
+import { StatisticModifier, T } from '../../libs/types/common';
 
 // @Injectable() → "bu klassni boshqa joyga inject qilsa bo'ladi" degan belgi.
 //                 Shu tufayli Resolver constructor'da uni qabul qila oladi.
@@ -178,4 +178,19 @@ public async updateMemberByAdmin(input: MemberUpdate): Promise<Member> {
   if (!result) throw new InternalServerErrorException(Message.UPDATE_FAILED);
   return result;
   }
+
+  public async memberStatsEditor(input: StatisticModifier): Promise<Member> {
+  const { _id, targetKey, modifier } = input;
+  const result: Member | null = await this.memberModel
+    .findOneAndUpdate(
+      { _id: _id },
+      {
+        $inc: { [targetKey]: modifier },
+      },
+      { new: true },
+    )
+    .exec();
+  if (!result) throw new InternalServerErrorException(Message.UPDATE_FAILED);
+  return result;
+}
 }

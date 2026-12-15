@@ -1,20 +1,3 @@
-/**
- * ════════════════════════════════════════════════════════════════════
- *  👤 MEMBER MODULE — a'zolar (foydalanuvchilar) bo'limi
- * ════════════════════════════════════════════════════════════════════
- *
- *  Bu modul 3 ta qismni bitta zanjirga ulaydi:
- *
- *   ┌──────────────────┐     ┌──────────────────┐     ┌──────────────────┐
- *   │  MemberResolver  │ ──▶ │  MemberService   │ ──▶ │ Member (MongoDB) │
- *   │     "eshik"      │     │      "miya"      │     │     "ombor"      │
- *   └──────────────────┘     └──────────────────┘     └──────────────────┘
- *    GraphQL so'rovni         Biznes logika            Ma'lumot saqlanadigan
- *    qabul qiladi             shu yerda yoziladi       joy ("members")
- *
- *  📌 Bu fayl — "yig'uvchi": o'zi ish qilmaydi, faqat qismlarni ro'yxatdan o'tkazadi.
- */
-
 import { Module } from '@nestjs/common';
 import { MemberResolver } from './member.resolver';
 import { MemberService } from './member.service';
@@ -30,6 +13,6 @@ import { ViewModule } from '../view/view.module';
     ViewModule,
   ],
   providers: [MemberResolver, MemberService],
-  exports: [MemberService],
+  exports: [MemberService], // MemberService boshqa modullarda ishlatish uchun eksport qilamiz
 })
 export class MemberModule {}

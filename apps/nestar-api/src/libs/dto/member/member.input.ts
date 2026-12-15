@@ -23,7 +23,9 @@ export class MemberInput {
   @Field(() => String)
   memberPhone: string;
 
+  //   ADMIN ataylab yo'q: signup ochiq API, aks holda istalgan odam admin bo'lib olardi
   @IsOptional()
+  @IsIn([MemberType.USER, MemberType.AGENT])
   @Field(() => MemberType, { nullable: true })
   memberType?: MemberType;
 

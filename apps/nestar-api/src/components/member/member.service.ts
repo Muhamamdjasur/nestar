@@ -76,6 +76,8 @@ export class MemberService {
 
   // 🛠  UPDATE       → 🔜 a'zo ma'lumotlarini bazada yangilaydi
   public async updateMember(memberId: ObjectId, input: MemberUpdate): Promise<Member> {
+  if (input.memberPassword) input.memberPassword = await this.authService.hashPassword(input.memberPassword);
+
   const result: Member | null = await this.memberModel
     .findOneAndUpdate(
       {
@@ -174,6 +176,8 @@ public async getAllMembersByAdmin(input: MembersInquiry): Promise<Members> {
 }
 
 public async updateMemberByAdmin(input: MemberUpdate): Promise<Member> {
+  if (input.memberPassword) input.memberPassword = await this.authService.hashPassword(input.memberPassword);
+
   const result: Member | null = await this.memberModel.findOneAndUpdate({ _id: input._id }, input, { new: true }).exec();
   if (!result) throw new InternalServerErrorException(Message.UPDATE_FAILED);
   return result;

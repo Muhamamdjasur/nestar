@@ -1,9 +1,10 @@
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, ObjectId } from 'mongoose';
-import { Property } from '../../libs/dto/property/property';
-import { Message } from '../../libs/enums/common.enum';
-import { PropertyInput } from '../../libs/dto/property/property.input';
+import { Properties, Property } from '../../libs/dto/property/property';
+import { Direction, Message } from '../../libs/enums/common.enum';
+import { PropertiesInquiry, PropertyInput } from '../../libs/dto/property/property.input';
+import { lookupMember, shapeIntoMongoObjectId } from '../../libs/config';
 import { MemberService } from '../member/member.service';
 import { StatisticModifier, T } from '../../libs/types/common';
 import { PropertyStatus } from '../../libs/enums/property.enum';
@@ -104,4 +105,65 @@ public async updateProperty(memberId: ObjectId, input: PropertyUpdate): Promise<
   return result;
 }
 
+public async getProperties(memberId: ObjectId, input: PropertiesInquiry): Promise<Properties> {
+  const match: T = { propertyStatus: PropertyStatus.ACTIVE };
+  const sort: T = { [input?.sort ?? 'createdAt']: input?.direction ?? Direction.DESC };
+
+  this.shapeMatchQuery(match, input);
+  console.log('match:', match);
+
+  const result = await this.propertyModel
+    .aggregate([
+      { $match: match },
+      { $sort: sort },
+      {
+        $facet: {
+          list: [
+            { $skip: (input.page - 1) * input.limit },
+            { $limit: input.limit },
+            // meLiked
+            lookupMember,
+            { $unwind: '$memberData' },
+          ],
+          metaCounter: [{ $count: 'total' }],
+        },
+      },
+    ])
+    .exec();
+  if (!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
+
+  return result[0];
+}
+
+private shapeMatchQuery(match: T, input: PropertiesInquiry): void {
+  const {
+    memberId,
+    locationList,
+    typeList,
+    roomsList,
+    bedsList,
+    options,
+    pricesRange,
+    periodsRange,
+    squaresRange,
+    text,
+  } = input.search;
+
+  if (memberId) match.memberId = shapeIntoMongoObjectId(memberId);
+  if (locationList && locationList.length) match.propertyLocation = { $in: locationList };
+  if (typeList && typeList.length) match.propertyType = { $in: typeList };
+  if (roomsList && roomsList.length) match.propertyRooms = { $in: roomsList };
+  if (bedsList && bedsList.length) match.propertyBeds = { $in: bedsList };
+
+  if (pricesRange) match.propertyPrice = { $gte: pricesRange.start, $lte: pricesRange.end };
+  if (periodsRange) match.createdAt = { $gte: periodsRange.start, $lte: periodsRange.end };
+  if (squaresRange) match.propertySquare = { $gte: squaresRange.start, $lte: squaresRange.end };
+
+  if (text) match.propertyTitle = { $regex: new RegExp(text, 'i') };
+  if (options && options.length) {
+    match['$or'] = options.map((ele) => {
+      return { [ele]: true };
+    });
+  }
+ }
 }

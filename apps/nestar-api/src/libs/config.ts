@@ -13,6 +13,7 @@ export const availablePropertySorts = [
   'propertyRank',
   'propertyPrice',
 ];
+export const availableCommentSorts = ['createdAt', 'updatedAt'];
 
  // IMAGE CONFIGURATION (config.js)
 import { v4 as uuidv4 } from 'uuid';
@@ -30,8 +31,8 @@ export const shapeIntoMongoObjectId = (target: any) => {
 
 export const lookupMember = {
   $lookup: {
-    from: 'members',
     localField: 'memberId',
+    from: 'members',
     foreignField: '_id',
     as: 'memberData',
   },

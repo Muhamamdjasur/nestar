@@ -4,7 +4,7 @@ import { Model, ObjectId } from 'mongoose';
 import { Properties, Property } from '../../libs/dto/property/property';
 import { Direction, Message } from '../../libs/enums/common.enum';
 import { AgentPropertiesInquiry, AllPropertiesInquiry, PropertiesInquiry, PropertyInput } from '../../libs/dto/property/property.input';
-import { lookupMember, shapeIntoMongoObjectId } from '../../libs/config';
+import { lookupAuthMemberLiked, lookupMember, shapeIntoMongoObjectId } from '../../libs/config';
 import { MemberService } from '../member/member.service';
 import { StatisticModifier, T } from '../../libs/types/common';
 import { PropertyStatus } from '../../libs/enums/property.enum';
@@ -13,6 +13,9 @@ import { ViewGroup } from '../../libs/enums/view.enum';
 import { PropertyUpdate } from '../../libs/dto/property/property.update';
 import moment from 'moment';
 import { ViewService } from '../view/view.service';
+import { LikeService } from '../like/like.service';
+import { LikeInput } from '../../libs/dto/like/like.input';
+import { LikeGroup } from '../../libs/enums/like.enum';
 
 @Injectable()
 export class PropertyService {
@@ -20,6 +23,7 @@ export class PropertyService {
     @InjectModel('Property') private readonly propertyModel: Model<Property>,
     private memberService: MemberService,
     private viewService: ViewService,
+    private readonly likeService: LikeService,
   ) {}
 
   public async createProperty(input: PropertyInput): Promise<Property> {
@@ -55,6 +59,8 @@ export class PropertyService {
       }
 
       // meLiked
+      const likeInput: LikeInput = { memberId: memberId, likeRefId: propertyId, likeGroup: LikeGroup.PROPERTY };
+      targetProperty.meLiked = await this.likeService.checkLikeExistence(likeInput);
     }
 
     targetProperty.memberData = await this.memberService.getMember(null as unknown as ObjectId, targetProperty.memberId);
@@ -121,7 +127,7 @@ export class PropertyService {
             list: [
               { $skip: (input.page - 1) * input.limit },
               { $limit: input.limit },
-              // meLiked
+              lookupAuthMemberLiked(memberId),
               lookupMember,
               { $unwind: '$memberData' },
             ],
@@ -265,4 +271,22 @@ public async removePropertyByAdmin(propertyId: ObjectId): Promise<Property> {
   return result;
 }
 
+  public async likeTargetProperty(memberId: ObjectId, likeRefId: ObjectId): Promise<Property> {
+    const target: Property | null = await this.propertyModel
+      .findOne({ _id: likeRefId, propertyStatus: PropertyStatus.ACTIVE })
+      .exec();
+    if (!target) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
+
+    const input: LikeInput = {
+      memberId: memberId,
+      likeRefId: likeRefId,
+      likeGroup: LikeGroup.PROPERTY,
+    };
+
+    const modifier: number = await this.likeService.toggleLike(input);
+    const result = await this.propertyStatsEditor({ _id: likeRefId, targetKey: 'propertyLikes', modifier: modifier });
+
+    if (!result) throw new InternalServerErrorException(Message.SOMETHING_WENT_WRONG);
+    return result;
+  }
 }

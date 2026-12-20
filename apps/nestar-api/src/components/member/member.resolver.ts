@@ -108,7 +108,7 @@ public async updateMemberByAdmin(@Args('input') input: MemberUpdate): Promise<Me
   return await this.memberService.updateMemberByAdmin(input);
   }
 
-  @UseGuards(AuthGuard)
+@UseGuards(AuthGuard)
 @Mutation((returns) => String)
 public async imageUploader(
 	@Args({ name: 'file', type: () => GraphQLUpload })
